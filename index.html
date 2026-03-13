@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD FOR NANANI 🎀</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff758c;
+            --secondary: #ff7eb3;
+            --dark-pink: #e65c73;
+            --card-bg: #ffffff;
+            --ribbon: #ff4d6d;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Poppins', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            background-color: #fff0f3; 
+            background-image: 
+                radial-gradient(#ffccd5 20%, transparent 20%),
+                radial-gradient(#ffccd5 20%, transparent 20%);
+            background-position: 0 0, 25px 25px;
+            background-size: 50px 50px;
+            overflow-x: hidden; 
+        }
+
+        /* --- Memory Game Styles --- */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin: 15px auto;
+            perspective: 1000px;
+            max-width: 100%;
+        }
+        @media (max-width: 400px) {
+            .memory-game { grid-template-columns: repeat(4, 1fr); }
+        }
+        .memory-card {
+            width: 55px; height: 75px; 
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+        .memory-card.flip { transform: rotateY(180deg); }
+        .front, .back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .front { background: white; transform: rotateY(180deg); border: 2px solid var(--primary); }
+        .back { background: var(--primary); color: white; border: 2px solid white; font-weight: bold; }
+
+        /* --- Music Controls --- */
+        .music-controls {
+            position: fixed; bottom: 10px; right: 10px;
+            background: white; padding: 5px 12px; border-radius: 30px;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 100;
+            border: 2px solid #ffccd5;
+            transform: scale(0.9); 
+        }
+        .music-controls button {
+            background: #fff5f7; border: none; border-radius: 50%;
+            width: 30px; height: 30px; cursor: pointer;
+            font-size: 14px; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--dark-pink);
+        }
+        .vol-indicator { font-size: 9px; font-weight: bold; color: var(--dark-pink); min-width: 22px; text-align: center; }
+
+        /* --- Card & Ears --- */
+        .card-3d {
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 0 #fecdd3, 0 25px 50px rgba(255, 117, 140, 0.15);
+            border-left: 10px solid #fecdd3;
+            border-right: 2px solid #fff1f2;
+            width: 90%; 
+            max-width: 400px; 
+            max-height: 85vh; 
+            overflow-y: auto; 
+            text-align: center;
+            position: relative;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+            scrollbar-width: none; 
+        }
+        .card-3d::-webkit-scrollbar { display: none; } 
+
+        .card-3d.no-border { background: transparent; box-shadow: none; border: none; max-width: 95vw; max-height: 95vh; }
+        
+        .kitty-ears { position: absolute; top: -20px; left: 0; width: 100%; display: flex; justify-content: space-around; pointer-events: none; z-index: -2; }
+        .ear { width: 50px; height: 40px; background: white; border: 4px solid #fecdd3; border-radius: 50% 50% 20% 20%; }
+
+        .gift-img-container { width: 70px; margin: 0 auto 10px; animation: heartBeat 1.5s infinite; }
+        .gift-img-container img { width: 100%; height: auto; display: block; }
+        @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        /* --- Envelope --- */
+        .envelope-container { 
+            position: relative; width: 160px; height: 100px; margin: 20px auto; 
+            background-color: var(--secondary); border-radius: 0 0 15px 15px; cursor: pointer; 
+            perspective: 1000px; z-index: 10; transition: transform 0.3s;
+        }
+        .envelope-container:hover { transform: scale(1.05); }
+        .envelope-container::after { 
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 0; 
+            border-left: 80px solid transparent; border-right: 80px solid transparent; 
+            border-bottom: 60px solid var(--primary); border-radius: 0 0 15px 15px; z-index: 5; 
+        }
+        .flap { 
+            position: absolute; top: 0; left: 0; width: 0; height: 0; 
+            border-left: 80px solid transparent; border-right: 80px solid transparent; 
+            border-top: 70px solid var(--dark-pink); transform-origin: top; 
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); z-index: 6; 
+        }
+        .envelope-container.open .flap { transform: rotateX(180deg); z-index: 1; }
+        .letter-peek { 
+            position: absolute; top: 10px; left: 10%; width: 80%; height: 80%; 
+            background: white; z-index: 2; border-radius: 5px; display: flex; 
+            align-items: center; justify-content: center; font-size: 30px; 
+            transition: transform 0.5s 0.3s;
+        }
+        .envelope-container.open .letter-peek { transform: translateY(-30px); }
+
+        /* --- Page States --- */
+        #page1, #page-game, #page2, #page3 { position: relative; z-index: 20; }
+        #page-game, #page2, #page3 { display: none; }
+        .typing-text { font-family: 'Dancing Script', cursive; font-size: 1.2rem; color: #d81b60; margin: 10px 0; line-height: 1.4; font-weight: bold; }
+        
+        .balloon { width: 50px; height: 70px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; animation: float 2.5s infinite ease-in-out; box-shadow: inset -5px -10px 15px rgba(0,0,0,0.1); border: 2px solid rgba(255,255,255,0.2); }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+
+        .profile-frame { width: 100px; height: 100px; margin: 0 auto 10px; border-radius: 50%; border: 5px solid var(--primary); padding: 5px; background: white; overflow: hidden; }
+        .profile-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+        /* --- Polaroid Gallery Structure --- */
+        .polaroid-layout { 
+            display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 15px; 
+            flex-wrap: wrap; 
+        }
+        .polaroid-column { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        
+        .polaroid { 
+            background: white; padding: 6px 6px 15px 6px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 70px; 
+            opacity: 0; transform: translateY(30px); 
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border: 1px solid #eee; flex-shrink: 0;
+            cursor: zoom-in; position: relative;
+        }
+        .polaroid img { width: 100%; height: 60px; object-fit: cover; pointer-events: none; }
+        .polaroid.show { opacity: 1; transform: translateY(0) rotate(var(--r)); }
+        
+        .polaroid.show:hover, .polaroid.show:active {
+            transform: scale(2) rotate(0deg) !important;
+            z-index: 999 !important;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+        }
+
+        #gallery-center .polaroid { width: 90px; padding: 8px 8px 20px 8px; z-index: 10; }
+        #gallery-center .polaroid img { height: 80px; }
+
+        /* Landscape Adjustment */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .card-3d { padding: 15px; max-height: 90vh; }
+            .profile-frame { width: 70px; height: 70px; }
+            .envelope-container { margin: 10px auto; transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="Hari ini hari ulang tahun mu lirik lagu.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="music-controls">
+        <button onclick="changeVolume(-0.1)">-</button>
+        <button id="playPauseBtn" onclick="toggleMusic()">🎵</button>
+        <button onclick="changeVolume(0.1)">+</button>
+        <div class="vol-indicator" id="volLevel">100%</div>
+    </div>
+
+    <div class="card-3d" id="mainCard">
+        <div class="kitty-ears">
+            <div class="ear"></div>
+            <div class="ear"></div>
+        </div>
+        
+        <div id="page1">
+            <div class="gift-img-container"><img src="hello-kitty.gif" alt="Gift Animation"></div>
+            <h2 style="color: var(--primary); letter-spacing: 1px; margin-top: 0; font-size: 1.4rem;">Hello Kak Nan🎀</h2>
+            <div class="envelope-container" id="env" onclick="openEnvelope()">
+                <div class="flap"></div>
+                <div class="letter-peek">💌</div>
+            </div>
+            <p style="color: #666; font-size: 0.8rem;">Ada kado tebal untukmu, tap ya!</p>
+        </div>
+
+        <div id="page-game">
+            <div class="gift-img-container"><img src="hello-kitty 2.gif" alt="Gift Animation"></div>
+            <h3 style="color: var(--primary); margin-bottom: 5px; font-size: 1.1rem;">Eitss Game Dulu Ga Sii Hehe 🎀</h3>
+            <p style="font-size: 0.7rem; color: #888; margin-bottom: 10px;">Cocokkan 5 pasang kartu!</p>
+            <div class="memory-game" id="gameGrid"></div>
+        </div>
+
+        <div id="page2">
+            <div class="profile-frame"><img src="nana.jpg" alt="Person"></div>
+            <h2 style="color: var(--primary); margin-bottom: 5px; font-size: 1.4rem;">Happy Birthday! ✨</h2>
+            <div id="typewriter" class="typing-text"></div>
+            <div id="game">
+                <p style="font-size: 0.8rem; color: #666;">Pecahkan 3 balon di bawah:</p>
+                <div class="balloon-zone" style="display:flex; justify-content:center; gap:10px; margin-top:10px;">
+                    <div class="balloon" style="background:#ff4d6d; font-size: 25px;" onclick="pop(this)">🎈</div>
+                    <div class="balloon" style="background:#48cae4; font-size: 25px;" onclick="pop(this)">🎈</div>
+                    <div class="balloon" style="background:#ffb703; font-size: 25px;" onclick="pop(this)">🎈</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page3">
+            <h2 style="color: var(--dark-pink); font-family: 'Dancing Script'; font-size: 1.8rem; margin-bottom: 5px;">Old Memories</h2>
+            <div class="polaroid-layout">
+                <div class="polaroid-column" id="gallery-left"></div>
+                <div id="gallery-center"></div>
+                <div class="polaroid-column" id="gallery-right"></div>
+            </div>
+            <p id="photo-caption" style="margin-top:15px; font-weight: 600; color: #d81b60; min-height: 24px; font-size: 0.8rem; margin-bottom: 5px;"></p>
+            <p id="extra-text" style="color: #888; font-size: 0.7rem; font-style: italic;"></p>
+        </div>
+    </div>
+
+    <script>
+        const cardsData = ['🎀', '🐱', '💖', '🎂', '🍭', '🎀', '🐱', '💖', '🎂', '🍭'];
+        let hasFlipped = false, lockBoard = false, firstCard, secondCard, matchedCount = 0;
+        const message = "Happy birthday! Semoga harimu penuh kebahagiaan, tawa, dan hal-hal menggemaskan. Wish you all the best!.. Ohiya selamat juga sekarang udh jadi milik ka putra, semoga kalian awet terus yaaa xixi 🎂🎀✨";
+        let popped = 0;
+        const music = document.getElementById("bgMusic");
+        const playPauseBtn = document.getElementById("playPauseBtn");
+        const volLevel = document.getElementById("volLevel");
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden) {
+                music.pause();
+                updatePlayButton();
+            } else {
+                if (document.getElementById('env').classList.contains('open')) {
+                    music.play().catch(e => console.log("Autoplay dicegah oleh browser"));
+                    updatePlayButton();
+                }
+            }
+        });
+
+        function openEnvelope() {
+            music.play().catch(e => console.log("Musik butuh interaksi"));
+            updatePlayButton();
+            document.getElementById('env').classList.add('open');
+            setTimeout(() => {
+                document.getElementById('page1').style.display = 'none';
+                document.getElementById('page-game').style.display = 'block';
+                createBoard();
+            }, 1200);
+        }
+
+        function createBoard() {
+            const grid = document.getElementById('gameGrid');
+            grid.innerHTML = ""; 
+            cardsData.sort(() => 0.5 - Math.random());
+            cardsData.forEach(item => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.innerHTML = `<div class="front">${item}</div><div class="back">?</div>`;
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard || this === firstCard) return;
+            this.classList.add('flip');
+            if (!hasFlipped) { hasFlipped = true; firstCard = this; return; }
+            secondCard = this;
+            checkMatch();
+        }
+
+        function checkMatch() {
+            let isMatch = firstCard.querySelector('.front').innerText === secondCard.querySelector('.front').innerText;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            matchedCount += 2;
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            resetBoard();
+            if (matchedCount === cardsData.length) {
+                confetti({ particleCount: 100, spread: 70 });
+                setTimeout(() => {
+                    document.getElementById('page-game').style.display = 'none';
+                    document.getElementById('page2').style.display = 'block';
+                    startTyping();
+                }, 1000);
+            }
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                firstCard.classList.remove('flip');
+                secondCard.classList.remove('flip');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() { [hasFlipped, lockBoard] = [false, false]; [firstCard, secondCard] = [null, null]; }
+        function toggleMusic() { music.paused ? music.play() : music.pause(); updatePlayButton(); }
+        function updatePlayButton() { playPauseBtn.innerText = music.paused ? "▶️" : "⏸️"; }
+        function changeVolume(amount) {
+            let newVol = music.volume + amount;
+            if (newVol >= 0 && newVol <= 1) { music.volume = newVol; volLevel.innerText = Math.round(newVol * 100) + "%"; }
+        }
+
+        function startTyping() {
+            let i = 0; 
+            const target = document.getElementById("typewriter"); 
+            const balloonGame = document.getElementById("game");
+            target.innerHTML = "";
+            balloonGame.style.display = "none";
+            function type() { 
+                if (i < message.length) { 
+                    target.innerHTML += message.charAt(i); 
+                    i++; 
+                    setTimeout(type, 45); 
+                } else {
+                    balloonGame.style.display = "block";
+                    balloonGame.style.animation = "heartBeat 1s ease"; 
+                }
+            } 
+            type();
+        }
+
+        function pop(el) {
+            el.style.transform = "scale(0)"; el.style.opacity = "0";
+            confetti({ particleCount: 30, spread: 60 });
+            popped++; if (popped === 3) setTimeout(showGallery, 600);
+        }
+
+        function showGallery() {
+            document.getElementById('mainCard').classList.add('no-border');
+            document.getElementById('page2').style.display = 'none';
+            document.getElementById('page3').style.display = 'block';
+
+            const leftPhotos = ["foto1.png", "foto2.png", "foto3.png"];
+            // DATA TEKS BERADA DI SINI
+            const centerPhoto = {
+                url: "foto4.png", 
+                txt: "HBD Sekali Lagi! 🎀",
+                extra: "Sehat selalu dan bahagia terus ya Kak Nan! Makasih Dulu Udah Jadi Temen Mabar Yang Selalu Bikin Excited Hehe" 
+            };
+            const rightPhotos = ["foto5.png", "foto6.png", "foto7.jpg"];
+
+            const renderCol = (id, photos, rotationBase) => {
+                const col = document.getElementById(id);
+                photos.forEach((src, idx) => {
+                    const pol = document.createElement('div');
+                    pol.className = 'polaroid';
+                    pol.style.setProperty('--r', (idx - 1) * 5 + rotationBase + 'deg');
+                    pol.innerHTML = `<img src="${src}">`;
+                    col.appendChild(pol);
+                    setTimeout(() => pol.classList.add('show'), idx * 200);
+                });
+            };
+
+            renderCol('gallery-left', leftPhotos, -10);
+            
+            const centerBox = document.getElementById('gallery-center');
+            const centerPol = document.createElement('div');
+            centerPol.className = 'polaroid';
+            centerPol.style.setProperty('--r', '0deg');
+            centerPol.innerHTML = `<img src="${centerPhoto.url}">`;
+            centerBox.appendChild(centerPol);
+            setTimeout(() => centerPol.classList.add('show'), 600);
+
+            renderCol('gallery-right', rightPhotos, 10);
+            
+            // Menampilkan Teks Utama
+            document.getElementById('photo-caption').innerText = centerPhoto.txt;
+            // Menampilkan Teks Tambahan di bawahnya
+            document.getElementById('extra-text').innerText = centerPhoto.extra;
+        }
+    </script>
+</body>
+</html>
